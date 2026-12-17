@@ -5,14 +5,14 @@ function Header() {
       <nav className="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
 
         {/* Logo */}
-        <a href="/" className="text-2xl font-bold tracking-wide">
+        <a href="/bookshelf1/" className="text-2xl font-bold tracking-wide">
           Book<span className="text-[#C5A46D]">Shelf</span>
         </a>
 
         {/* Navigation */}
         <div className="flex items-center gap-8">
           <a
-            href="/"
+            href="/bookshelf1/"
             className="text-white hover:text-[#C5A46D] transition-colors"
           >
             Accueil
