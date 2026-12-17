@@ -1,5 +1,5 @@
 
-const API_URL = 'http://localhost:3000';
+const API_URL = 'https://bookshelf1-hjd3.onrender.com';
 
 // Récupérer et rechercher des livres
 export async function searchBooks(search) {
