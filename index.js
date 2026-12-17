@@ -9,7 +9,7 @@ const server = createServer(async (req, res) => {
 const url = new URL(req.url, `http://${req.headers.host}`);
 
 // Autoriser les requêtes venant du frontend React
-res.setHeader('Access-Control-Allow-Origin', 'http://localhost:5173');
+res.setHeader('Access-Control-Allow-Origin', 'https://candideebenga-creator.github.io');
 res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
 res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
@@ -183,10 +183,11 @@ if (!response.ok) {
 
 });
 
-server.listen(3000, () => {
-  console.log('BookShelf démarré sur https://bookshelf1-hjd3.onrender.com');
-});
+const PORT = process.env.PORT || 3000;
 
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`BookShelf démarré sur le port ${PORT}`);
+});
 
 
 /*
