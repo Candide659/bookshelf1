@@ -34,7 +34,8 @@ if (method === 'OPTIONS') {
  
   // Route pour récupérer et rechercher des livres
   else if (method === 'GET' && url.pathname === '/books') {
-
+     
+    const startTime = performance.now();
     // Récupérer le terme de recherche
     const search = (url.searchParams.get('search') || '').trim();
 
@@ -51,8 +52,15 @@ if (method === 'OPTIONS') {
 
       apiUrl.searchParams.set('limit', '10');
 
+      const apiStartTime = performance.now();
       // Envoyer une requête à Open Library
       const response = await fetch(apiUrl);
+
+      console.log(
+        'Temps de réponse Open Library :',
+        (performance.now() - apiStartTime).toFixed(2),
+        'ms'
+      );
 
       if (!response.ok) {
         res.writeHead(502, {
