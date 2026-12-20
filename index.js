@@ -9,7 +9,18 @@ const server = createServer(async (req, res) => {
 const url = new URL(req.url, `http://${req.headers.host}`);
 
 // Autoriser les requêtes venant du frontend React
-res.setHeader('Access-Control-Allow-Origin', 'https://candideebenga-creator.github.io');
+// Autoriser les requêtes venant du frontend React
+const allowedOrigins = [
+  'https://candideebenga-creator.github.io',
+  'http://localhost:5173'
+];
+
+const origin = req.headers.origin;
+
+if (allowedOrigins.includes(origin)) {
+  res.setHeader('Access-Control-Allow-Origin', origin);
+}
+
 res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
 res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 

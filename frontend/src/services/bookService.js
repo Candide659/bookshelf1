@@ -1,5 +1,5 @@
 
-const API_URL = 'https://bookshelf1-hjd3.onrender.com';
+const API_URL = import.meta.env.VITE_API_URL;
 
 // Récupérer et rechercher des livres
 export async function searchBooks(search) {
