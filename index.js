@@ -58,7 +58,7 @@ if (method === 'OPTIONS') {
 
       apiUrl.searchParams.set(
         'fields',
-        'key,title,author_name,first_publish_year,cover_i'
+        'key,title,author_name,first_publish_year,cover_i,isbn'
       );
 
       apiUrl.searchParams.set('limit', '10');
@@ -123,13 +123,108 @@ if (method === 'OPTIONS') {
   }
 
 
+  // Route pour récupérer les disponibilités numériques d'un livre
+
+  // Route pour récupérer les disponibilités numériques d'un livre
+ else if (method === 'GET' && url.pathname === '/books/availability') {
+
+  const workId = url.searchParams.get('workId');
+
+  if (!workId) {
+    res.writeHead(400, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({
+      message: 'Veuillez fournir un identifiant Open Library.'
+    }));
+    return;
+  }
+
+  try {
+    // Récupérer les éditions du livre depuis Open Library
+    const editionsUrl = `https://openlibrary.org/works/${encodeURIComponent(workId)}/editions.json?limit=20`;
+
+    const editionsResponse = await fetch(editionsUrl);
+
+    if (!editionsResponse.ok) {
+      throw new Error(`Open Library : ${editionsResponse.status}`);
+    }
+
+    const editionsData = await editionsResponse.json();
+
+    // Récupérer les ISBN des différentes éditions
+    const isbns = [
+      ...new Set(
+        (editionsData.entries || []).flatMap(edition => [
+          ...(edition.isbn_13 || []),
+          ...(edition.isbn_10 || [])
+        ])
+      )
+    ].slice(0, 10);
+
+    // Rechercher les disponibilités sur Archive.org
+    const results = await Promise.all(
+      isbns.map(async isbn => {
+        const apiUrl = `https://openlibrary.org/api/volumes/brief/isbn/${encodeURIComponent(isbn)}.json`;
+
+        const response = await fetch(apiUrl);
+
+        if (!response.ok) return [];
+
+        const data = await response.json();
+
+        return (data.items || []).map(item => {
+          const identifier = item.itemURL?.split('/stream/').pop();
+
+          return {
+            isbn,
+            status: item.status,
+            identifier,
+            editionId: item['ol-edition-id'],
+            workId: item['ol-work-id'],
+            itemURL: item.itemURL,
+            readerURL: item.status === 'full access' && identifier
+              ? `https://archive.org/embed/${identifier}`
+              : null
+          };
+        });
+      })
+    );
+
+    const books = results.flat();
+
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8'
+    });
+
+    res.end(JSON.stringify({
+      workId,
+      available: books,
+      total: books.length
+    }));
+
+  } catch (error) {
+    console.error('Erreur disponibilités :', error);
+
+    res.writeHead(500, {
+      'Content-Type': 'application/json'
+    });
+
+    res.end(JSON.stringify({
+      message: 'Erreur lors de la recherche des disponibilités.',
+      error: error.message
+    }));
+  }
+}
+
+
+
+
    // Route pour consulter un livre précis
   else if (method === 'GET' && /^\/books\/[^/]+$/.test(url.pathname)) {
     
     // Récupérer l'identifiant du livre depuis l'URL
     const bookKey = decodeURIComponent(url.pathname.slice('/books/'.length));
     console.log('URL reçue :', req.url);
-console.log('Identifiant décodé :', bookKey);
+    console.log('Identifiant décodé :', bookKey);
     const bookId = bookKey.split('/').pop();
     
     // Construire l'URL de l'API Open Library pour récupérer les détails du livre à partir de son identifiant
@@ -139,14 +234,14 @@ console.log('Identifiant décodé :', bookKey);
         //Envoyer la requête
        const response = await fetch(apiUrl);
        console.log('URL Open Library :', apiUrl);
-console.log('Statut Open Library :', response.status);
+       console.log('Statut Open Library :', response.status);
        //Vérifier la réponse
         if (response.status === 404) {
-  res.writeHead(404, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify({
-    message: 'Livre introuvable'
-  }));
-  return;
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          message: 'Livre introuvable'
+        }));
+        return;
 }
 
 if (!response.ok) {

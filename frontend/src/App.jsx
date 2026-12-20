@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from 'react';
+import { Routes, Route, useNavigate, useParams } from 'react-router-dom';
 
 import Header from './components/Header';
 import SearchBar from './components/SearchBar';
@@ -10,6 +11,7 @@ import Footer from './components/Footer';
 import { searchBooks, getBookDetails } from './services/bookService';
 
 function App() {
+  const navigate = useNavigate();
   const [books, setBooks] = useState([]);
   const [selectedBook, setSelectedBook] = useState(null);
   const [error, setError] = useState('');
@@ -57,8 +59,18 @@ function App() {
       setLoading(true);
       setError('');
 
-      const data = await getBookDetails(book.id);
-      setSelectedBook(data);
+      const bookId = book.id.split('/').pop();
+      const data = await getBookDetails(bookId);
+
+      setSelectedBook({
+        ...book,
+        ...data,
+        author: book.authors?.join(', ') || 'Auteur inconnu',
+        coverId: data.covers?.[0] || book.coverId
+      });
+
+      navigate(`/books/${bookId}`);
+      
     } catch (err) {
       setError(err.message);
     } finally {

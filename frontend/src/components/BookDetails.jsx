@@ -8,6 +8,49 @@ function BookDetails({ book }) {
     );
   }
 
+  const handleReadBook = async () => {
+  try {
+    const isbn = Array.isArray(book.isbn)
+      ? book.isbn[0]
+      : book.isbn;
+
+    if (!isbn) {
+      alert("ISBN indisponible pour ce livre.");
+      return;
+    }
+
+    const response = await fetch(
+      `${import.meta.env.VITE_API_URL}/books/availability?isbn=${isbn}`
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || data.message);
+    }
+
+    const fullAccess = data.available?.find(
+      item => item.readerURL
+    );
+
+    const borrowable = data.available?.find(
+      item => item.itemURL && item.status.toLowerCase().includes("borrow")
+    );
+
+    if (fullAccess) {
+      window.location.href = fullAccess.readerURL;
+    } else if (borrowable) {
+      window.location.href = borrowable.itemURL;
+    } else {
+      alert("Ce livre n'est pas actuellement disponible à la lecture.");
+    }
+
+  } catch (error) {
+    console.error("Erreur de lecture :", error);
+    alert("Impossible d'ouvrir ce livre : " + error.message);
+  }
+};
+
   return (
     <section className="max-w-5xl mx-auto px-6 py-12">
 
@@ -45,10 +88,24 @@ function BookDetails({ book }) {
             Année de publication : {book.year || 'Inconnue'}
           </p>
 
+          <div className="text-gray-600 leading-relaxed">
+            <h2 className="font-semibold text-[#172C27] mb-2">
+              Description
+            </h2>
+            <p>
+              {typeof book.description === 'string'
+                ? book.description
+                : book.description?.value || 'Aucune description disponible.'}
+            </p>
+          </div>
+
           <div className="pt-4">
-            <button className="bg-[#172C27] text-white px-6 py-3 rounded-lg hover:bg-[#29463D] transition-colors">
-              Lire le livre
-            </button>
+           <button
+            onClick={handleReadBook}
+            className="bg-[#172C27] text-white px-6 py-3 rounded-lg hover:bg-[#29463D] transition-colors"
+           >
+            Lire le livre
+           </button>
           </div>
 
         </div>
