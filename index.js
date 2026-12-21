@@ -1,6 +1,5 @@
 
 import { createServer } from 'node:http';
-import cors from 'cors';
 
 const server = createServer(async (req, res) => {
 
