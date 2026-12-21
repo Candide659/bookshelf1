@@ -1,5 +1,6 @@
 
 import { createServer } from 'node:http';
+import cors from 'cors';
 
 const server = createServer(async (req, res) => {
 
@@ -11,7 +12,7 @@ const url = new URL(req.url, `http://${req.headers.host}`);
 // Autoriser les requêtes venant du frontend React
 // Autoriser les requêtes venant du frontend React
 const allowedOrigins = [
-  'https://candideebenga-creator.github.io',
+  'https://candide659.github.io',
   'http://localhost:5173'
 ];
 
