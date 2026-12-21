@@ -19,15 +19,21 @@ function BookDetails({ book }) {
       return;
     }
 
+    const workId = book.id.split('/').pop();
+
+    console.log('Chargement des disponibilités...');
     const response = await fetch(
-      `${import.meta.env.VITE_API_URL}/books/availability?isbn=${isbn}`
+      `${import.meta.env.VITE_API_URL}/books/availability?workId=${workId}`
     );
 
     const data = await response.json();
+    console.log('Disponibilités reçues :', data);
 
     if (!response.ok) {
       throw new Error(data.error || data.message);
     }
+
+    console.log('Disponibilités reçues :', data);
 
     const fullAccess = data.available?.find(
       item => item.readerURL
